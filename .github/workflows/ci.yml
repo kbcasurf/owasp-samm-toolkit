@@ -1,0 +1,38 @@
+name: CI
+
+# Lints, tests, and proves the toolkit still generates a report from the example
+# assessment. Actions are pinned to immutable commit SHAs (supply-chain hardening,
+# OpenSSF Scorecard "Pinned-Dependencies").
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest -q
+      - name: Smoke-test report generation
+        run: |
+          samm-tool report examples/example-assessment.yaml \
+            --target examples/target-profile.yaml --outdir /tmp/samm-report
+          test -f /tmp/samm-report/report.md
+          test -f /tmp/samm-report/radar.svg

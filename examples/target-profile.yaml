@@ -1,0 +1,24 @@
+# Target maturity per practice (0-3). A tailored profile: raise the security
+# fundamentals to 2.0, push the team's build/test strengths to 3.0, and set a
+# pragmatic 1.5 floor for the lower-priority practices this year.
+targets:
+  # Governance
+  SM: 2.0
+  PC: 2.0
+  EG: 1.5
+  # Design
+  TA: 2.0
+  SR: 2.0
+  SA: 2.0
+  # Implementation (strategic strength -> aim high)
+  SB: 3.0
+  SD: 3.0
+  DM: 2.0
+  # Verification
+  AA: 2.0
+  RT: 2.0
+  ST: 3.0
+  # Operations
+  IM: 2.0
+  EM: 2.0
+  OM: 1.5

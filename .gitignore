@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local scratch assessments (keep examples/ and reports/ tracked)
+/assessment.yaml
+/target.yaml
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

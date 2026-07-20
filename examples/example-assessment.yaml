@@ -1,0 +1,28 @@
+# Fictional SAMM v2 assessment for a dev-centric FinTech startup.
+# Answer values are the fraction achieved per practice/stream/maturity-level:
+# 0.0 = No, 0.25/0.5/0.75 = Partially, 1.0 = Yes.
+meta:
+  organization: Acme FinTech (fictional)
+  assessor: Paschoal Diniz
+  date: 2026-07-20
+answers:
+  # Governance — informal, startup-stage
+  SM: {A: {1: 1.0, 2: 0.25, 3: 0.0}, B: {1: 0.5, 2: 0.25, 3: 0.0}}
+  PC: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 0.5, 2: 0.0, 3: 0.0}}
+  EG: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 0.5, 2: 0.25, 3: 0.0}}
+  # Design — developing
+  TA: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 1.0, 2: 0.25, 3: 0.0}}
+  SR: {A: {1: 1.0, 2: 0.25, 3: 0.0}, B: {1: 0.5, 2: 0.25, 3: 0.0}}
+  SA: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 0.75, 2: 0.25, 3: 0.0}}
+  # Implementation — the team's strength
+  SB: {A: {1: 1.0, 2: 1.0, 3: 0.25}, B: {1: 1.0, 2: 0.75, 3: 0.25}}
+  SD: {A: {1: 1.0, 2: 0.75, 3: 0.0}, B: {1: 1.0, 2: 0.75, 3: 0.25}}
+  DM: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 1.0, 2: 0.5, 3: 0.0}}
+  # Verification — good automated testing, lighter on architecture
+  AA: {A: {1: 1.0, 2: 0.25, 3: 0.0}, B: {1: 0.5, 2: 0.25, 3: 0.0}}
+  RT: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 0.75, 2: 0.25, 3: 0.0}}
+  ST: {A: {1: 1.0, 2: 0.75, 3: 0.25}, B: {1: 1.0, 2: 0.5, 3: 0.0}}
+  # Operations — reactive, least mature
+  IM: {A: {1: 1.0, 2: 0.25, 3: 0.0}, B: {1: 0.75, 2: 0.0, 3: 0.0}}
+  EM: {A: {1: 1.0, 2: 0.5, 3: 0.0}, B: {1: 1.0, 2: 0.0, 3: 0.0}}
+  OM: {A: {1: 0.75, 2: 0.25, 3: 0.0}, B: {1: 0.5, 2: 0.0, 3: 0.0}}

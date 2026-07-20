@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "owasp-samm-toolkit"
+version = "0.1.0"
+description = "OWASP SAMM v2 assessment, roadmap and reporting toolkit"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Paschoal Diniz" }]
+keywords = ["owasp", "samm", "appsec", "maturity", "devsecops"]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+samm-tool = "samm_tool.cli:main"
+
+[tool.setuptools]
+packages = ["samm_tool"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
