@@ -1,7 +1,7 @@
 """SAMM scoring.
 
 An assessment answers, for every practice/stream/level, "to what extent is this
-achieved?" as a fraction in [0, 1] (0 = No, 0.5 = Partially, 1 = Yes).
+achieved?" as a fraction in [0, 1] (0 = No, 0.25/0.5/0.75 = Partially, 1 = Yes).
 
 Scoring model (mirrors the SAMM v2 scorecard):
   * stream score   = sum of its 3 level fractions            -> [0.0, 3.0]
