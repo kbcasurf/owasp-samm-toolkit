@@ -26,6 +26,8 @@ hand-built **SVG** (no matplotlib), so output embeds cleanly on GitHub.
 
 ## Install
 
+Requires **Python 3.9+**.
+
 ```bash
 pip install -e .        # exposes the `samm-tool` command
 # or run without installing:
@@ -73,6 +75,21 @@ meta:
 answers:
   SM: {A: {1: 1.0, 2: 0.25, 3: 0.0}, B: {1: 0.5, 2: 0.25, 3: 0.0}}
   # ... all 15 practice codes (SM PC EG TA SR SA SB SD DM AA RT ST IM EM OM)
+```
+
+## Target profile format
+
+The `roadmap` and `report` commands take an optional `--target` profile: a
+per-practice maturity goal on the 0–3 scale. Generate one with
+`init --target`, or hand-write it — any practice you omit falls back to
+`--target-level` (default `2.0`).
+
+```yaml
+targets:
+  SM: 2.0
+  SB: 3.0   # aim higher where the team is strong
+  EG: 1.5   # pragmatic floor for lower-priority practices
+  # ... any of the 15 practice codes; omitted ones use --target-level
 ```
 
 ## Scoring model
