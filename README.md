@@ -4,9 +4,7 @@
 > scores per practice and business function, generate a prioritised improvement
 > **roadmap**, and render a Markdown **report** with an SVG maturity radar.
 
-<!-- After push, enable the badge:
 [![CI](https://github.com/kbcasurf/owasp-samm-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/kbcasurf/owasp-samm-toolkit/actions/workflows/ci.yml)
--->
 
 ---
 
