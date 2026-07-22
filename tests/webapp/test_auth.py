@@ -90,3 +90,47 @@ def test_csrf_is_enforced_outside_testing_mode(tmp_path):
         },
     )
     assert response.status_code == 400
+
+
+def test_logout_csrf_is_enforced_outside_testing_mode(tmp_path):
+    app = create_app(
+        db_path=str(tmp_path / "csrf.db"), testing=False, instance_path=str(tmp_path)
+    )
+    response = app.test_client().post("/logout")  # no csrf_token field
+    assert response.status_code == 400
+
+
+def test_login_rejects_offsite_next_redirect(client, register):
+    register(email="offsite@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=https://evil.example/x",
+        data={"email": "offsite@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
+def test_login_rejects_protocol_relative_next_redirect(client, register):
+    register(email="protorel@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=//evil.example",
+        data={"email": "protorel@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
+def test_login_honors_legitimate_relative_next_redirect(client, register):
+    register(email="relnext@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=/assessments/new",
+        data={"email": "relnext@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/assessments/new"

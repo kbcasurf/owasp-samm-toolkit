@@ -118,12 +118,17 @@ def login():
         else:
             session.clear()
             session["user_id"] = user["id"]
-            return redirect(request.args.get("next") or "/")
+            next_url = request.args.get("next")
+            if not next_url or not next_url.startswith("/") or next_url.startswith("//"):
+                next_url = "/"
+            return redirect(next_url)
 
     return render_template("login.html")
 
 
 @bp.route("/logout", methods=["POST"])
 def logout():
+    if not validate_csrf(request.form.get("csrf_token")):
+        return "Invalid CSRF token", 400
     session.clear()
     return redirect(url_for("auth.login"))

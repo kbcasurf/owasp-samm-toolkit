@@ -15,6 +15,7 @@ def _load_or_create_secret_key(instance_path):
     key = os.urandom(32).hex()
     with open(key_path, "w", encoding="utf-8") as fh:
         fh.write(key)
+    os.chmod(key_path, 0o600)
     return key
 
 
