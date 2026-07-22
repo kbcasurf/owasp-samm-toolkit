@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Resultado — {{ assessment['organization'] }}{% endblock %}
+{% block content %}
+<h1>Resultado da avaliação</h1>
+<p>
+  <strong>Organização:</strong> {{ assessment['organization'] }} ·
+  <strong>Projeto:</strong> {{ assessment['project'] }} ·
+  <strong>Entrevistado:</strong> {{ assessment['interviewee'] }} ·
+  <strong>Data:</strong> {{ assessment['assessment_date'] }}
+</p>
+
+<h2>Maturidade geral: {{ "%.2f"|format(overall) }} / 3.00</h2>
+<div class="radar">{{ radar_svg | safe }}</div>
+
+<h2>Pontuação por função de negócio</h2>
+<table>
+  <thead><tr><th>Função</th><th>Score</th></tr></thead>
+  <tbody>
+    {% for f in business_functions %}
+    <tr><td>{{ f }}</td><td>{{ "%.2f"|format(function_scores[f]) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Pontuação por prática</h2>
+<table>
+  <thead><tr><th>Código</th><th>Prática</th><th>Score</th></tr></thead>
+  <tbody>
+    {% for code in practice_codes %}
+    <tr>
+      <td>{{ code }}</td>
+      <td>{{ practice_name(code) }}</td>
+      <td>{{ "%.2f"|format(practice_scores[code]) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Roteiro de melhoria</h2>
+{% if items %}
+  {% for it in items %}
+  <h3>{{ loop.index }}. {{ it.code }} · {{ it.practice }} — gap +{{ "%.2f"|format(it.gap) }}</h3>
+  <p>Atual {{ "%.2f"|format(it.current) }} → alvo {{ "%.2f"|format(it.target) }}</p>
+  <ul>
+    {% for a in it.actions %}
+    <li>Stream {{ a.stream }} ({{ a.stream_name }}) → Nível {{ a.next_level }}: {{ a.objective }}</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+{% else %}
+<p>Todas as práticas atingem ou superam a meta. 🎉</p>
+{% endif %}
+
+<p class="downloads">
+  <a href="{{ url_for('interview.download', assessment_id=assessment['id'], kind='report.md') }}">
+    Baixar report.md
+  </a>
+  ·
+  <a href="{{ url_for('interview.download', assessment_id=assessment['id'], kind='radar.svg') }}">
+    Baixar radar.svg
+  </a>
+</p>
+{% endblock %}

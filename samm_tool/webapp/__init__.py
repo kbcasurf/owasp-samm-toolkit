@@ -4,7 +4,7 @@ import os
 
 from flask import Flask
 
-from . import auth, db
+from . import auth, db, interview
 
 
 def _load_or_create_secret_key(instance_path):
@@ -35,5 +35,6 @@ def create_app(db_path=None, testing=False, instance_path=None):
     app.jinja_env.globals["csrf_token"] = auth.generate_csrf_token
 
     app.register_blueprint(auth.bp)
+    app.register_blueprint(interview.bp)
 
     return app
