@@ -79,6 +79,13 @@ def _cmd_report(args):
     print(f"Wrote {report_path} and {os.path.join(args.outdir, radar_name)}")
 
 
+def _cmd_web(args):
+    from .webapp import create_app  # lazy: keep Flask optional for the YAML/CLI path
+
+    app = create_app()
+    app.run(host=args.host, port=args.port, debug=args.debug)
+
+
 def _resolve_targets(args):
     if getattr(args, "target", None):
         return roadmap.load_target(args.target, default=args.target_level)
@@ -112,6 +119,12 @@ def build_parser():
     p_report.add_argument("--target", help="target profile YAML")
     p_report.add_argument("--target-level", type=float, default=2.0)
     p_report.set_defaults(func=_cmd_report)
+
+    p_web = sub.add_parser("web", help="run the local web interview app")
+    p_web.add_argument("--host", default="127.0.0.1")
+    p_web.add_argument("--port", type=int, default=5000)
+    p_web.add_argument("--debug", action="store_true")
+    p_web.set_defaults(func=_cmd_web)
 
     return parser
 

@@ -14,13 +14,17 @@ keywords = ["owasp", "samm", "appsec", "maturity", "devsecops"]
 dependencies = ["PyYAML>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "ruff>=0.5"]
+dev = ["pytest>=7", "ruff>=0.5", "Flask>=3.0"]
+web = ["Flask>=3.0"]
 
 [project.scripts]
 samm-tool = "samm_tool.cli:main"
 
 [tool.setuptools]
-packages = ["samm_tool"]
+packages = ["samm_tool", "samm_tool.webapp"]
+
+[tool.setuptools.package-data]
+"samm_tool.webapp" = ["templates/*.html", "static/*.css"]
 
 [tool.ruff]
 line-length = 100

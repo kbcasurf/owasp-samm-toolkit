@@ -1,0 +1,92 @@
+from samm_tool.webapp import create_app
+from samm_tool.webapp.auth import login_required
+
+
+def test_register_creates_user_and_logs_in(client, register):
+    response = register()
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+    with client.session_transaction() as sess:
+        assert sess["user_id"] is not None
+
+
+def test_register_rejects_short_password(client, register):
+    response = register(password="short")
+    assert response.status_code == 200  # re-renders the form with an error
+    with client.session_transaction() as sess:
+        assert "user_id" not in sess
+
+
+def test_register_rejects_duplicate_email(client, register):
+    register(email="dup@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = register(email="dup@example.com", name="Outra Ana")
+    assert response.status_code == 200
+    assert "cadastrado".encode("utf-8") in response.data
+
+
+def test_login_success_redirects_to_dashboard(client, register):
+    register(email="login@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login", data={"email": "login@example.com", "password": "correcthorse"}
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+    with client.session_transaction() as sess:
+        assert sess["user_id"] is not None
+
+
+def test_login_wrong_password_fails(client, register):
+    register(email="wrong@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login", data={"email": "wrong@example.com", "password": "nope"}
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as sess:
+        assert "user_id" not in sess
+
+
+def test_logout_clears_session(logged_in_client):
+    response = logged_in_client.post("/logout")
+    assert response.status_code == 302
+    with logged_in_client.session_transaction() as sess:
+        assert "user_id" not in sess
+
+
+def test_login_required_redirects_anonymous_user():
+    from flask import Flask
+
+    probe = Flask(__name__)
+    probe.secret_key = "test"
+
+    @probe.route("/protected")
+    @login_required
+    def protected():
+        return "secret"
+
+    response = probe.test_client().get("/protected")
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_csrf_is_enforced_outside_testing_mode(tmp_path):
+    app = create_app(
+        db_path=str(tmp_path / "csrf.db"), testing=False, instance_path=str(tmp_path)
+    )
+    response = app.test_client().post(
+        "/register",
+        data={
+            "name": "Ana",
+            "role": "Analyst",
+            "organization": "Acme",
+            "email": "csrf@example.com",
+            "password": "correcthorse",
+            # no csrf_token field
+        },
+    )
+    assert response.status_code == 400

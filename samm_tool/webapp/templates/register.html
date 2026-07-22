@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cadastro{% endblock %}
+{% block content %}
+<h1>Cadastro</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nome<input type="text" name="name" required autofocus></label>
+  <label>Cargo<input type="text" name="role" required></label>
+  <label>Organização<input type="text" name="organization" required></label>
+  <label>E-mail<input type="email" name="email" required></label>
+  <label>Senha (mínimo 8 caracteres)<input type="password" name="password" minlength="8" required></label>
+  <button type="submit" class="button primary">Cadastrar</button>
+</form>
+<p>Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+{% endblock %}
