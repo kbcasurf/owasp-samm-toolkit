@@ -68,7 +68,7 @@ def _conn():
 _SAFE_RELATIVE_PATH_RE = re.compile(r"^/([^/].*)?$", re.DOTALL)
 
 
-def _is_safe_redirect_target(candidate, host):
+def _is_safe_redirect_target(candidate):
     """Return True only if `candidate` is a safe same-origin relative path.
 
     This validates by POSITIVE ALLOWLIST rather than by trying to enumerate
@@ -188,7 +188,7 @@ def login():
             if (
                 not next_url
                 or not next_url.startswith("/")
-                or not _is_safe_redirect_target(next_url, request.host)
+                or not _is_safe_redirect_target(next_url)
             ):
                 next_url = "/"
             return redirect(next_url)
