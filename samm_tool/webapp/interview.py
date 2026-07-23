@@ -24,6 +24,18 @@ def _conn():
     return webapp_db.get_connection(current_app.config["DATABASE"])
 
 
+@bp.route("/")
+@login_required
+def dashboard():
+    conn = _conn()
+    try:
+        completed = webapp_db.list_completed_assessments(conn, session["user_id"])
+        in_progress = webapp_db.get_in_progress_assessment(conn, session["user_id"])
+    finally:
+        conn.close()
+    return render_template("dashboard.html", completed=completed, in_progress=in_progress)
+
+
 def _owned_assessment_or_404(conn, assessment_id):
     row = webapp_db.get_assessment(conn, assessment_id)
     if row is None or row["user_id"] != session["user_id"]:
