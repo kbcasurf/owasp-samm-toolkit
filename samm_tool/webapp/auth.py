@@ -1,6 +1,7 @@
 """Registration, login, logout, CSRF, and the login_required decorator."""
 
 import functools
+import re
 import secrets
 import sqlite3
 from urllib.parse import urlencode, urlsplit
@@ -60,6 +61,11 @@ def _conn():
     return webapp_db.get_connection(current_app.config["DATABASE"])
 
 
+# Matches a leading run of one or more `/` and/or `\` characters, in any mix
+# (e.g. `//`, `///`, `/\/`, `\\`).
+_LEADING_SLASHES_RE = re.compile(r"^[/\\]+")
+
+
 def _is_safe_redirect_target(candidate, host):
     """Reject any `next` URL that could send the browser off-host.
 
@@ -75,8 +81,21 @@ def _is_safe_redirect_target(candidate, host):
     because some browsers treat `\\` like `/` in URLs, which would otherwise
     let something like `/\\evil.example` slip past a naive "starts with a
     single /" check while still being interpreted as `//evil.example`.
+
+    Before any of that, candidates with two or more leading `/`/`\`
+    characters (e.g. `///evil.example`, `////evil.example`) are rejected
+    outright. Python's `urlsplit()` only treats *exactly* `//host/...` as
+    carrying a network location -- with three or more leading slashes it
+    puts everything into `path` and returns an empty `netloc`, so the checks
+    below would otherwise wave it through. Browsers (Chrome in particular)
+    treat any URL with more than two leading slashes as protocol-relative /
+    absolute, so it must be rejected here regardless of what `urlsplit`
+    reports.
     """
     if not candidate:
+        return False
+    leading = _LEADING_SLASHES_RE.match(candidate)
+    if leading and len(leading.group()) >= 2:
         return False
     for variant in (candidate, candidate.replace("\\", "/")):
         parts = urlsplit(variant)

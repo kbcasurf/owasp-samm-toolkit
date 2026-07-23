@@ -139,6 +139,35 @@ def test_login_rejects_backslash_next_redirect(client, register):
     assert response.headers["Location"] == "/"
 
 
+def test_login_rejects_multi_slash_next_redirect(client, register):
+    # `urlsplit()` only recognizes exactly `//host/...` as carrying a network
+    # location; with three or more leading slashes it dumps everything into
+    # `path` and reports an empty `netloc`. Browsers (Chrome in particular)
+    # still treat this as protocol-relative/absolute, so it must be rejected
+    # even though a naive urlsplit-only check would wave it through.
+    register(email="multislash@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=////evil.example",
+        data={"email": "multislash@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
+def test_login_rejects_triple_slash_next_redirect(client, register):
+    register(email="tripleslash@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=///evil.example",
+        data={"email": "tripleslash@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
 def test_login_honors_legitimate_relative_next_redirect(client, register):
     register(email="relnext@example.com")
     with client.session_transaction() as sess:
