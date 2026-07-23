@@ -61,50 +61,68 @@ def _conn():
     return webapp_db.get_connection(current_app.config["DATABASE"])
 
 
-# Matches a leading run of one or more `/` and/or `\` characters, in any mix
-# (e.g. `//`, `///`, `/\/`, `\\`).
-_LEADING_SLASHES_RE = re.compile(r"^[/\\]+")
+# A safe `next` target is a same-origin relative path: exactly one leading
+# `/` that is NOT followed by another `/`, then anything else (or the bare
+# root `/`). This is a positive allowlist, not a pattern to blacklist -- see
+# `_is_safe_redirect_target`'s docstring for why that distinction matters.
+_SAFE_RELATIVE_PATH_RE = re.compile(r"^/([^/].*)?$", re.DOTALL)
 
 
 def _is_safe_redirect_target(candidate, host):
-    """Reject any `next` URL that could send the browser off-host.
+    """Return True only if `candidate` is a safe same-origin relative path.
 
-    NB: despite the common recommendation to use Werkzeug's
-    `url_has_allowed_host_and_scheme` for this, no such helper actually ships
-    in Werkzeug (checked against 3.1.6, the version installed here) or in
-    Flask -- that function lives in Django (`django.utils.http
-    .url_has_allowed_host_and_scheme`), which isn't a dependency of this
-    project. This reimplements the same check with `urllib.parse.urlsplit`:
-    the candidate is rejected if it carries a scheme other than http/https,
-    or a network location (host) that isn't `host`. It is checked twice --
-    once as given and once with backslashes normalized to forward slashes --
-    because some browsers treat `\\` like `/` in URLs, which would otherwise
-    let something like `/\\evil.example` slip past a naive "starts with a
-    single /" check while still being interpreted as `//evil.example`.
+    This validates by POSITIVE ALLOWLIST rather than by trying to enumerate
+    (and denylist) every string that a browser might interpret as off-site.
+    That earlier denylist approach was bypassed twice: once by three-or-more
+    leading slashes (`///evil.example`, which `urlsplit` mis-parses as a
+    path), and once by a percent-encoded control character before the slashes
+    (`/%09///evil.example`, whose decoded tab defeated the "leading run of
+    slashes" regex while Werkzeug stripped the tab internally, yielding an
+    effective `//evil.example`). Rather than keep patching, we now accept a
+    value ONLY when EVERY one of these holds:
 
-    Before any of that, candidates with two or more leading `/`/`\`
-    characters (e.g. `///evil.example`, `////evil.example`) are rejected
-    outright. Python's `urlsplit()` only treats *exactly* `//host/...` as
-    carrying a network location -- with three or more leading slashes it
-    puts everything into `path` and returns an empty `netloc`, so the checks
-    below would otherwise wave it through. Browsers (Chrome in particular)
-    treat any URL with more than two leading slashes as protocol-relative /
-    absolute, so it must be rejected here regardless of what `urlsplit`
-    reports.
+    1. No ASCII control characters at all: no character with ordinal < 0x20
+       (tab, CR, LF, and everything else in that range) and not 0x7F (DEL).
+       This is checked on the RAW string, before any parsing or
+       normalization, so it does not matter what `urlsplit`/Werkzeug/
+       `iri_to_uri` would later "helpfully" strip -- we simply refuse the
+       input outright. (It also closes the sibling bug where an encoded
+       newline reached `redirect()` and raised an uncaught `ValueError` ->
+       500: such a value never gets past this check.)
+    2. No backslash (`\\`) anywhere. Some browsers treat `\\` like `/`, so a
+       backslash could smuggle in a second leading separator.
+    3. It matches `^/[^/]` -- a single leading `/` immediately followed by a
+       non-`/` character -- or is the bare root `/`. This is what actually
+       enforces "one leading slash, no more": `//x`, `///x`, `////x`, the
+       empty string, and any scheme-relative or scheme-carrying value
+       (`evil.example`, `https://evil.example`) all fail here.
+    4. Belt-and-suspenders: the value is also run through `urlsplit()` and
+       rejected unless both `scheme` and `netloc` are empty. Steps 1-3 are
+       what make this safe; step 4 only adds defense in depth.
+
+    Why this is sound and cannot be re-broken by encoding tricks: by the time
+    this function runs, `request.args.get()` has already percent-decoded the
+    value, so `%2F` is a literal `/` counted like any other slash and `%09`
+    is a literal tab caught by step 1. There is no way to smuggle a network
+    location (netloc) into a string that both starts with `/` followed by a
+    non-`/` character AND contains no backslash AND contains no control
+    characters -- a netloc requires either `//`, a `\\`-that-browsers-read-
+    as-`/`, or a scheme separator, none of which can appear in the accepted
+    shape. Unicode homoglyphs are irrelevant: they are ordinary path
+    characters here, never separators. PLEASE keep this an allowlist -- do
+    not "fix" a future report by adding another denylist rule.
     """
     if not candidate:
         return False
-    leading = _LEADING_SLASHES_RE.match(candidate)
-    if leading and len(leading.group()) >= 2:
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in candidate):
         return False
-    for variant in (candidate, candidate.replace("\\", "/")):
-        parts = urlsplit(variant)
-        if parts.scheme and parts.scheme not in ("http", "https"):
-            return False
-        if parts.scheme and not parts.netloc:
-            return False
-        if parts.netloc and parts.netloc != host:
-            return False
+    if "\\" in candidate:
+        return False
+    if not _SAFE_RELATIVE_PATH_RE.match(candidate):
+        return False
+    parts = urlsplit(candidate)
+    if parts.scheme or parts.netloc:
+        return False
     return True
 
 

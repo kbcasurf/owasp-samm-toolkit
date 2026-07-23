@@ -178,3 +178,80 @@ def test_login_honors_legitimate_relative_next_redirect(client, register):
     )
     assert response.status_code == 302
     assert response.headers["Location"] == "/assessments/new"
+
+
+def test_login_honors_other_legitimate_relative_next_redirect(client, register):
+    # Confirm the allowlist isn't over-tightened: a deeper multi-segment path
+    # with a query string is still accepted.
+    register(email="deepnext@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=/assessments/42/questions",
+        data={"email": "deepnext@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/assessments/42/questions"
+
+
+def test_login_rejects_encoded_tab_next_redirect(client, register):
+    # `/%09///evil.example` decodes to a literal tab before the slashes. The
+    # old "leading run of slashes" regex only saw one leading slash (the tab
+    # isn't `/` or `\`), but Werkzeug strips the tab internally, so the
+    # effective Location became `//evil.example` -- an off-site redirect. The
+    # allowlist rejects any control character outright.
+    register(email="tabnext@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=/%09///evil.example",
+        data={"email": "tabnext@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
+def _crlf_next_response(tmp_path, email, next_value):
+    # Drive a real (testing=False) app so exceptions surface as a 500 response
+    # instead of propagating, the way the CSRF-outside-testing tests do. CSRF
+    # is enforced here, so we seed a token in the session and echo it back.
+    app = create_app(
+        db_path=str(tmp_path / "crlf.db"), testing=False, instance_path=str(tmp_path)
+    )
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess["csrf_token"] = "tok"
+    client.post(
+        "/register",
+        data={
+            "name": "Ana",
+            "role": "Analyst",
+            "organization": "Acme",
+            "email": email,
+            "password": "correcthorse",
+            "csrf_token": "tok",
+        },
+    )
+    with client.session_transaction() as sess:
+        sess.clear()
+        sess["csrf_token"] = "tok"
+    return client.post(
+        f"/login?next={next_value}",
+        data={"email": email, "password": "correcthorse", "csrf_token": "tok"},
+    )
+
+
+def test_login_rejects_encoded_newline_next_redirect(tmp_path):
+    # `/%0a///evil.example` decodes to an embedded newline. Werkzeug's own
+    # CRLF header-injection guard would raise `ValueError` -> uncaught 500 if
+    # this reached `redirect()`. The allowlist refuses control characters
+    # before parsing, so the response must be a clean 302 to `/`, not a 500.
+    response = _crlf_next_response(tmp_path, "nl@example.com", "/%0a///evil.example")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+
+def test_login_rejects_encoded_carriage_return_next_redirect(tmp_path):
+    response = _crlf_next_response(tmp_path, "cr@example.com", "/%0d///evil.example")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
