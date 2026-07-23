@@ -104,7 +104,7 @@ legend { font-weight: 600; padding: 0 0.4rem; }
 
 .button.primary:hover, button[type="submit"]:hover { background: var(--color-primary-hover); }
 
-.link-button {
+.link-button, button[type="submit"].link-button {
   background: none;
   border: none;
   color: var(--color-text-muted);
