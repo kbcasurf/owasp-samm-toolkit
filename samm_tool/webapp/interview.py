@@ -50,6 +50,38 @@ def _render_question(row, step, total, answers, error):
     )
 
 
+@bp.route("/assessments/new", methods=["GET", "POST"])
+@login_required
+def new_assessment():
+    if request.method == "POST":
+        if not validate_csrf(request.form.get("csrf_token")):
+            return "Invalid CSRF token", 400
+
+        organization = request.form.get("organization", "").strip()
+        project = request.form.get("project", "").strip()
+        interviewee = request.form.get("interviewee", "").strip()
+        assessment_date = request.form.get("assessment_date", "").strip()
+
+        if not all([organization, project, interviewee, assessment_date]):
+            return render_template(
+                "new_assessment.html", error="Preencha todos os campos."
+            )
+
+        conn = _conn()
+        try:
+            assessment_id = webapp_db.create_assessment(
+                conn, session["user_id"], organization, project, interviewee,
+                assessment_date
+            )
+        finally:
+            conn.close()
+        return redirect(
+            url_for("interview.questionnaire", assessment_id=assessment_id, step=0)
+        )
+
+    return render_template("new_assessment.html", error=None)
+
+
 @bp.route("/assessments/<int:assessment_id>/questionnaire", methods=["GET", "POST"])
 @login_required
 def questionnaire(assessment_id):
