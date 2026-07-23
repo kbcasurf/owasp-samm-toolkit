@@ -125,3 +125,19 @@ def test_downloadable_report_and_radar_are_generated(app, logged_in_client):
     radar_response = logged_in_client.get(f"/assessments/{aid}/download/radar.svg")
     assert radar_response.status_code == 200
     assert b"<svg" in radar_response.data
+
+
+def test_download_succeeds_without_visiting_result_first(app, logged_in_client):
+    # Regression test: /download used to assume /result had already run and
+    # written report.md/radar.svg to disk, so a bookmarked/direct download
+    # link on a freshly-completed assessment crashed with a 500.
+    aid = _new_assessment(app)
+    _answer_all_steps(logged_in_client, app, aid)
+
+    report_response = logged_in_client.get(f"/assessments/{aid}/download/report.md")
+    assert report_response.status_code == 200
+    assert b"OWASP SAMM" in report_response.data
+
+    radar_response = logged_in_client.get(f"/assessments/{aid}/download/radar.svg")
+    assert radar_response.status_code == 200
+    assert b"<svg" in radar_response.data

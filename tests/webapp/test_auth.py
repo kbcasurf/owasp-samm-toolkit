@@ -124,6 +124,21 @@ def test_login_rejects_protocol_relative_next_redirect(client, register):
     assert response.headers["Location"] == "/"
 
 
+def test_login_rejects_backslash_next_redirect(client, register):
+    # Some browsers normalize a leading "\" like "/", so "/\evil.example" can be
+    # interpreted as "//evil.example" (protocol-relative) even though it passes
+    # a naive `startswith("/") and not startswith("//")` check.
+    register(email="backslash@example.com")
+    with client.session_transaction() as sess:
+        sess.clear()
+    response = client.post(
+        "/login?next=/\\evil.example",
+        data={"email": "backslash@example.com", "password": "correcthorse"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
 def test_login_honors_legitimate_relative_next_redirect(client, register):
     register(email="relnext@example.com")
     with client.session_transaction() as sess:

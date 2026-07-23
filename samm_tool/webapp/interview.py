@@ -152,18 +152,16 @@ def questionnaire(assessment_id):
         conn.close()
 
 
-@bp.route("/assessments/<int:assessment_id>/result")
-@login_required
-def result(assessment_id):
-    conn = _conn()
-    try:
-        row = _owned_assessment_or_404(conn, assessment_id)
-        if row["status"] != "completed":
-            return redirect(url_for("interview.questionnaire", assessment_id=assessment_id))
-        answers = webapp_db.get_all_answers(conn, assessment_id)
-        assessor = webapp_db.get_user_by_id(conn, row["user_id"])
-    finally:
-        conn.close()
+def _ensure_reports_generated(conn, row):
+    """Compute scores/roadmap, render radar.svg + report.md, and write both to disk.
+
+    Used by both `result()` (which always regenerates, by design, on every GET)
+    and `download()` (which only needs to generate on demand, if the files are
+    missing). Returns the values `result()`'s template needs.
+    """
+    assessment_id = row["id"]
+    answers = webapp_db.get_all_answers(conn, assessment_id)
+    assessor = webapp_db.get_user_by_id(conn, row["user_id"])
 
     targets = roadmap.uniform_target(2.0)
     overall = scoring.overall_score(answers)
@@ -191,29 +189,56 @@ def result(assessment_id):
     with open(os.path.join(outdir, "report.md"), "w", encoding="utf-8") as fh:
         fh.write(markdown_report)
 
+    return {
+        "overall": overall,
+        "function_scores": function_scores,
+        "practice_scores": practice_scores,
+        "items": items,
+        "radar_svg": radar_svg,
+    }
+
+
+@bp.route("/assessments/<int:assessment_id>/result")
+@login_required
+def result(assessment_id):
+    conn = _conn()
+    try:
+        row = _owned_assessment_or_404(conn, assessment_id)
+        if row["status"] != "completed":
+            return redirect(url_for("interview.questionnaire", assessment_id=assessment_id))
+        data = _ensure_reports_generated(conn, row)
+    finally:
+        conn.close()
+
     return render_template(
         "result.html",
         assessment=row,
-        overall=overall,
-        function_scores=function_scores,
-        practice_scores=practice_scores,
+        overall=data["overall"],
+        function_scores=data["function_scores"],
+        practice_scores=data["practice_scores"],
         business_functions=model.BUSINESS_FUNCTIONS,
         practice_codes=model.practice_codes(),
         practice_name=model.practice_name,
-        items=items,
-        radar_svg=radar_svg,
+        items=data["items"],
+        radar_svg=data["radar_svg"],
     )
 
 
 @bp.route("/assessments/<int:assessment_id>/download/<string:kind>")
 @login_required
 def download(assessment_id, kind):
+    if kind not in ("report.md", "radar.svg"):
+        abort(404)
     conn = _conn()
     try:
         row = _owned_assessment_or_404(conn, assessment_id)
+        if row["status"] != "completed":
+            abort(404)
+        path = os.path.join(current_app.instance_path, "reports", str(assessment_id), kind)
+        if not os.path.exists(path):
+            # Files are normally produced as a side effect of viewing /result, but
+            # a direct/bookmarked download link may arrive before that ever ran.
+            _ensure_reports_generated(conn, row)
     finally:
         conn.close()
-    if row["status"] != "completed" or kind not in ("report.md", "radar.svg"):
-        abort(404)
-    path = os.path.join(current_app.instance_path, "reports", str(assessment_id), kind)
     return send_file(path, as_attachment=True)

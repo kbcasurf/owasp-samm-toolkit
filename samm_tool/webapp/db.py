@@ -67,7 +67,7 @@ def init_db(db_path):
 
 
 def _now():
-    return datetime.datetime.utcnow().isoformat()
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
 def create_user(conn, name, role, organization, email, password_hash):

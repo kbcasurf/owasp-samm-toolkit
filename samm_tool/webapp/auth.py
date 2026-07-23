@@ -3,7 +3,7 @@
 import functools
 import secrets
 import sqlite3
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from flask import (
     Blueprint,
@@ -58,6 +58,35 @@ def login_required(view):
 
 def _conn():
     return webapp_db.get_connection(current_app.config["DATABASE"])
+
+
+def _is_safe_redirect_target(candidate, host):
+    """Reject any `next` URL that could send the browser off-host.
+
+    NB: despite the common recommendation to use Werkzeug's
+    `url_has_allowed_host_and_scheme` for this, no such helper actually ships
+    in Werkzeug (checked against 3.1.6, the version installed here) or in
+    Flask -- that function lives in Django (`django.utils.http
+    .url_has_allowed_host_and_scheme`), which isn't a dependency of this
+    project. This reimplements the same check with `urllib.parse.urlsplit`:
+    the candidate is rejected if it carries a scheme other than http/https,
+    or a network location (host) that isn't `host`. It is checked twice --
+    once as given and once with backslashes normalized to forward slashes --
+    because some browsers treat `\\` like `/` in URLs, which would otherwise
+    let something like `/\\evil.example` slip past a naive "starts with a
+    single /" check while still being interpreted as `//evil.example`.
+    """
+    if not candidate:
+        return False
+    for variant in (candidate, candidate.replace("\\", "/")):
+        parts = urlsplit(variant)
+        if parts.scheme and parts.scheme not in ("http", "https"):
+            return False
+        if parts.scheme and not parts.netloc:
+            return False
+        if parts.netloc and parts.netloc != host:
+            return False
+    return True
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -119,7 +148,11 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             next_url = request.args.get("next")
-            if not next_url or not next_url.startswith("/") or next_url.startswith("//"):
+            if (
+                not next_url
+                or not next_url.startswith("/")
+                or not _is_safe_redirect_target(next_url, request.host)
+            ):
                 next_url = "/"
             return redirect(next_url)
 
