@@ -48,6 +48,27 @@ samm-tool roadmap assessment.yaml --target target.yaml
 samm-tool report assessment.yaml --target target.yaml --outdir reports
 ```
 
+## Web interview app
+
+For live interviews, run the app with a browser-based flow instead of
+hand-editing `assessment.yaml`:
+
+```bash
+pip install -e ".[web]"   # installs Flask
+samm-tool web             # http://127.0.0.1:5000
+```
+
+Register a user (name, cargo, organização, e-mail, senha), log in, start a
+new interview (organização, projeto, entrevistado, data), and answer the 15
+SAMM practices one stream at a time — next/back navigation, autosaved to a
+local SQLite database at `instance/samm.db`. Closing the browser mid-interview
+is safe: logging back in resumes exactly where you left off. Finishing the
+last question shows the maturity scores, roadmap, and SVG radar immediately,
+with `report.md`/`radar.svg` available as downloads.
+
+This is an additional way to use the toolkit — the YAML/CLI workflow above
+keeps working exactly as documented, and doesn't require Flask.
+
 ## Example
 
 A worked, fictional assessment lives in [`examples/`](examples/); the generated
