@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Resultado — {{ assessment['organization'] }}{% endblock %}
+{% block title %}Result — {{ assessment['organization'] }}{% endblock %}
 {% block content %}
-<h1>Resultado da avaliação</h1>
+<h1>Assessment result</h1>
 <p>
-  <strong>Organização:</strong> {{ assessment['organization'] }} ·
-  <strong>Projeto:</strong> {{ assessment['project'] }} ·
-  <strong>Entrevistado:</strong> {{ assessment['interviewee'] }} ·
-  <strong>Data:</strong> {{ assessment['assessment_date'] }}
+  <strong>Organization:</strong> {{ assessment['organization'] }} ·
+  <strong>Project:</strong> {{ assessment['project'] }} ·
+  <strong>Interviewee:</strong> {{ assessment['interviewee'] }} ·
+  <strong>Date:</strong> {{ assessment['assessment_date'] }}
 </p>
 
-<h2>Maturidade geral: {{ "%.2f"|format(overall) }} / 3.00</h2>
+<h2>Overall maturity: {{ "%.2f"|format(overall) }} / 3.00</h2>
 <div class="radar">{{ radar_svg | safe }}</div>
 
-<h2>Pontuação por função de negócio</h2>
+<h2>Score by business function</h2>
 <table>
-  <thead><tr><th>Função</th><th>Score</th></tr></thead>
+  <thead><tr><th>Function</th><th>Score</th></tr></thead>
   <tbody>
     {% for f in business_functions %}
     <tr><td>{{ f }}</td><td>{{ "%.2f"|format(function_scores[f]) }}</td></tr>
@@ -22,9 +22,9 @@
   </tbody>
 </table>
 
-<h2>Pontuação por prática</h2>
+<h2>Score by practice</h2>
 <table>
-  <thead><tr><th>Código</th><th>Prática</th><th>Score</th></tr></thead>
+  <thead><tr><th>Code</th><th>Practice</th><th>Score</th></tr></thead>
   <tbody>
     {% for code in practice_codes %}
     <tr>
@@ -36,28 +36,28 @@
   </tbody>
 </table>
 
-<h2>Roteiro de melhoria</h2>
+<h2>Improvement roadmap</h2>
 {% if items %}
   {% for it in items %}
   <h3>{{ loop.index }}. {{ it.code }} · {{ it.practice }} — gap +{{ "%.2f"|format(it.gap) }}</h3>
-  <p>Atual {{ "%.2f"|format(it.current) }} → alvo {{ "%.2f"|format(it.target) }}</p>
+  <p>Current {{ "%.2f"|format(it.current) }} → target {{ "%.2f"|format(it.target) }}</p>
   <ul>
     {% for a in it.actions %}
-    <li>Stream {{ a.stream }} ({{ a.stream_name }}) → Nível {{ a.next_level }}: {{ a.objective }}</li>
+    <li>Stream {{ a.stream }} ({{ a.stream_name }}) → Level {{ a.next_level }}: {{ a.objective }}</li>
     {% endfor %}
   </ul>
   {% endfor %}
 {% else %}
-<p>Todas as práticas atingem ou superam a meta. 🎉</p>
+<p>All practices meet or exceed the target. 🎉</p>
 {% endif %}
 
 <p class="downloads">
   <a href="{{ url_for('interview.download', assessment_id=assessment['id'], kind='report.md') }}">
-    Baixar report.md
+    Download report.md
   </a>
   ·
   <a href="{{ url_for('interview.download', assessment_id=assessment['id'], kind='radar.svg') }}">
-    Baixar radar.svg
+    Download radar.svg
   </a>
 </p>
 {% endblock %}
