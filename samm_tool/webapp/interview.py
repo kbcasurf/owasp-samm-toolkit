@@ -76,7 +76,7 @@ def new_assessment():
 
         if not all([organization, project, interviewee, assessment_date]):
             return render_template(
-                "new_assessment.html", error="Preencha todos os campos."
+                "new_assessment.html", error="Please fill in all fields."
             )
 
         conn = _conn()
