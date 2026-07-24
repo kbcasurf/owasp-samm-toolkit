@@ -23,7 +23,7 @@ def test_register_rejects_duplicate_email(client, register):
         sess.clear()
     response = register(email="dup@example.com", name="Outra Ana")
     assert response.status_code == 200
-    assert "cadastrado".encode("utf-8") in response.data
+    assert b"already registered" in response.data
 
 
 def test_login_success_redirects_to_dashboard(client, register):

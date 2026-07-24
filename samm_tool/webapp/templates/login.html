@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Entrar{% endblock %}
+{% block title %}Log in{% endblock %}
 {% block content %}
-<h1>Entrar</h1>
+<h1>Log in</h1>
 <form method="post" class="card">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>E-mail<input type="email" name="email" required autofocus></label>
-  <label>Senha<input type="password" name="password" required></label>
-  <button type="submit" class="button primary">Entrar</button>
+  <label>Email<input type="email" name="email" required autofocus></label>
+  <label>Password<input type="password" name="password" required></label>
+  <button type="submit" class="button primary">Log in</button>
 </form>
-<p>Não tem conta? <a href="{{ url_for('auth.register') }}">Cadastre-se</a></p>
+<p>Don't have an account? <a href="{{ url_for('auth.register') }}">Sign up</a></p>
 {% endblock %}
