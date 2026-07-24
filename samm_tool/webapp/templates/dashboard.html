@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Minhas avaliações{% endblock %}
+{% block title %}My assessments{% endblock %}
 {% block content %}
-<h1>Minhas avaliações</h1>
+<h1>My assessments</h1>
 
 {% if in_progress %}
 <section class="card">
-  <h2>Entrevista em andamento</h2>
+  <h2>Assessment in progress</h2>
   <p>{{ in_progress['organization'] }} · {{ in_progress['project'] }}</p>
   <a class="button primary"
      href="{{ url_for('interview.questionnaire', assessment_id=in_progress['id']) }}">
-    Continuar
+    Continue
   </a>
 </section>
 {% endif %}
 
-<a class="button" href="{{ url_for('interview.new_assessment') }}">Nova avaliação</a>
+<a class="button" href="{{ url_for('interview.new_assessment') }}">New assessment</a>
 
-<h2>Avaliações concluídas</h2>
+<h2>Completed assessments</h2>
 {% if completed %}
 <ul class="assessment-list">
   {% for a in completed %}
@@ -28,6 +28,6 @@
   {% endfor %}
 </ul>
 {% else %}
-<p>Nenhuma avaliação concluída ainda.</p>
+<p>No completed assessments yet.</p>
 {% endif %}
 {% endblock %}

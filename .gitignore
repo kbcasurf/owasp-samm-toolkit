@@ -21,3 +21,6 @@ venv/
 
 # Web app local instance data (SQLite DB, secret key) — never commit
 /instance/
+
+# superpowers subagent-driven-development scratch state
+.superpowers/

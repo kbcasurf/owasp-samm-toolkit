@@ -140,9 +140,9 @@ def register():
 
         error = None
         if not all([name, role, organization, email, password]):
-            error = "Preencha todos os campos."
+            error = "Please fill in all fields."
         elif len(password) < MIN_PASSWORD_LENGTH:
-            error = f"A senha deve ter ao menos {MIN_PASSWORD_LENGTH} caracteres."
+            error = f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
 
         if error is None:
             conn = _conn()
@@ -151,7 +151,7 @@ def register():
                     conn, name, role, organization, email, hash_password(password)
                 )
             except sqlite3.IntegrityError:
-                error = f"O e-mail {email} já está cadastrado."
+                error = f"Email {email} is already registered."
             else:
                 session.clear()
                 session["user_id"] = user_id
@@ -180,7 +180,7 @@ def login():
             conn.close()
 
         if user is None or not verify_password(user["password_hash"], password):
-            flash("E-mail ou senha inválidos.")
+            flash("Invalid email or password.")
         else:
             session.clear()
             session["user_id"] = user["id"]

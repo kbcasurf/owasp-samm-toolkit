@@ -10,8 +10,8 @@ def test_anonymous_user_is_redirected_to_login(client):
 def test_empty_dashboard_shows_no_assessments_message(logged_in_client):
     response = logged_in_client.get("/")
     assert response.status_code == 200
-    assert "Nenhuma avaliação concluída".encode("utf-8") in response.data
-    assert b"Continuar" not in response.data
+    assert b"No completed assessments yet" in response.data
+    assert b"Continue" not in response.data
 
 
 def test_dashboard_shows_continue_button_for_in_progress_assessment(app, logged_in_client):
@@ -22,7 +22,7 @@ def test_dashboard_shows_continue_button_for_in_progress_assessment(app, logged_
 
     response = logged_in_client.get("/")
     assert response.status_code == 200
-    assert b"Continuar" in response.data
+    assert b"Continue" in response.data
     assert f"/assessments/{aid}/questionnaire".encode("utf-8") in response.data
 
 

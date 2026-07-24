@@ -12,11 +12,11 @@ from .. import model, radar, report, roadmap, scoring
 bp = Blueprint("interview", __name__)
 
 _LEVEL_LABELS = [
-    (0.0, "Não"),
-    (0.25, "Pouco"),
-    (0.5, "Parcialmente"),
-    (0.75, "Majoritariamente"),
-    (1.0, "Sim"),
+    (0.0, "No"),
+    (0.25, "Slightly"),
+    (0.5, "Partially"),
+    (0.75, "Mostly"),
+    (1.0, "Yes"),
 ]
 
 
@@ -76,7 +76,7 @@ def new_assessment():
 
         if not all([organization, project, interviewee, assessment_date]):
             return render_template(
-                "new_assessment.html", error="Preencha todos os campos."
+                "new_assessment.html", error="Please fill in all fields."
             )
 
         conn = _conn()
@@ -123,7 +123,7 @@ def questionnaire(assessment_id):
                 except (TypeError, ValueError):
                     value = None
                 if value not in webapp_db.ALLOWED_VALUES:
-                    error = "Selecione uma resposta válida para cada nível."
+                    error = "Select a valid answer for each level."
                     break
                 values[level] = value
 

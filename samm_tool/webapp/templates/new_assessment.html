@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Nova avaliação{% endblock %}
+{% block title %}New assessment{% endblock %}
 {% block content %}
-<h1>Nova avaliação</h1>
+<h1>New assessment</h1>
 {% if error %}<p class="flash">{{ error }}</p>{% endif %}
 <form method="post" class="card">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Organização<input type="text" name="organization" required autofocus></label>
-  <label>Projeto<input type="text" name="project" required></label>
-  <label>Entrevistado<input type="text" name="interviewee" required></label>
-  <label>Data<input type="date" name="assessment_date" required></label>
-  <button type="submit" class="button primary">Iniciar entrevista</button>
+  <label>Organization<input type="text" name="organization" required autofocus></label>
+  <label>Project<input type="text" name="project" required></label>
+  <label>Interviewee<input type="text" name="interviewee" required></label>
+  <label>Date<input type="date" name="assessment_date" required></label>
+  <button type="submit" class="button primary">Start interview</button>
 </form>
 {% endblock %}
