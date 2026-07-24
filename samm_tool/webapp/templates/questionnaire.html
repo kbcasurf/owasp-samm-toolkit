@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Questionário — {{ practice_name }}{% endblock %}
+{% block title %}Questionnaire — {{ practice_name }}{% endblock %}
 {% block content %}
-<p class="progress">Pergunta {{ step + 1 }} de {{ total }}</p>
+<p class="progress">Question {{ step + 1 }} of {{ total }}</p>
 <h1>{{ code }} · {{ practice_name }}</h1>
 <h2>Stream {{ stream }} — {{ stream_name }}</h2>
 
@@ -13,7 +13,7 @@
 
   {% for level in levels %}
   <fieldset>
-    <legend>Nível {{ level }}: {{ objectives[level] }}</legend>
+    <legend>Level {{ level }}: {{ objectives[level] }}</legend>
     {% for value, label in level_labels %}
     <label class="radio-option">
       <input type="radio" name="level_{{ level }}" value="{{ value }}"
@@ -28,10 +28,10 @@
     {% if step > 0 %}
     <a class="button"
        href="{{ url_for('interview.questionnaire', assessment_id=assessment['id'], step=step - 1) }}">
-      Voltar
+      Back
     </a>
     {% endif %}
-    <button type="submit" class="button primary">Avançar</button>
+    <button type="submit" class="button primary">Next</button>
   </div>
 </form>
 {% endblock %}

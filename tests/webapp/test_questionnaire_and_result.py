@@ -20,7 +20,7 @@ def test_questionnaire_shows_first_question_by_default(app, logged_in_client):
     response = logged_in_client.get(f"/assessments/{aid}/questionnaire")
     assert response.status_code == 200
     assert b"SM" in response.data
-    assert "Pergunta 1 de 30".encode("utf-8") in response.data
+    assert b"Question 1 of 30" in response.data
 
 
 def test_answering_advances_to_next_step(app, logged_in_client):
